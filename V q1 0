@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Library Organizer</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Organize and categorize your mobile games and emulators with a customizable interface">
+    <meta name="theme-color" content="#5D5CDE">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Game Library">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- PWA Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%235D5CDE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%234B4BC7;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23grad)' rx='90'/%3E%3Cpath fill='white' d='M256 120c-75 0-136 61-136 136s61 136 136 136 136-61 136-136-61-136-136-136zm-64 204c-8 0-16-8-16-16v-96c0-8 8-16 16-16s16 8 16 16v96c0 8-8 16-16 16zm32-128c-8 0-16-8-16-16s8-16 16-16 16 8 16 16-8 16-16 16zm64 128c-8 0-16-8-16-16v-96c0-8 8-16 16-16s16 8 16 16v96c0 8-8 16-16 16zm32-64c-8 0-16-8-16-16s8-16 16-16 16 8 16 16-8 16-16 16z'/%3E%3C/svg%3E">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="#" id="manifest-placeholder">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--primary-color)',
+                        'primary-dark': 'var(--primary-dark-color)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-color: #5D5CDE;
+            --primary-dark-color: #4B4BC7;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --card-bg: #FFFFFF;
+        }
+
+        .dark {
+            --bg-primary: #181818;
+            --bg-secondary: #1F2937;
+            --text-primary: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --border-color: #374151;
+            --card-bg: #1F2937;
+        }
+
+        body {
+            background: var(--background-style, var(--bg-primary));
+            transition: all 0.3s ease;
+        }
+
+        .custom-bg {
+            background: var(--background-style);
+            min-height: 100vh;
+        }
+
+        .module-drag {
+            cursor: move;
+        }
+        .module-drag:active {
+            opacity: 0.7;
+        }
+        .game-card {
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+        }
+        .game-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .color-picker:hover {
+            transform: scale(1.1);
+        }
+
+        .color-picker.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px var(--primary-color), 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .background-option {
+            width: 80px;
+            height: 60px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .background-option:hover {
+            transform: scale(1.05);
+        }
+
+        .background-option.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .gradient-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .gradient-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .gradient-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .gradient-6 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+
+        .pattern-1 { 
+            background-color: #f8f9fa;
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpolygon points='10 0 20 10 10 20 0 10'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .pattern-2 {
+            background-color: #f8f9fa;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='m0 40l40-40h-40v40zm40 0v-40h-40l40 40z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 min-h-screen">
+    <!-- Header -->
+    <header class="bg-primary dark:bg-primary-dark text-white p-4 sticky top-0 z-50">
+        <div class="flex items-center justify-between">
+            <h1 class="text-xl font-bold flex items-center">
+                <i class="fas fa-gamepad mr-2"></i>
+                Game Library
+            </h1>
+            <div class="flex items-center space-x-3">
+                <button id="searchBtn" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button id="viewModeBtn" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors">
+                    <i class="fas fa-th-large"></i>
+                </button>
+                <button id="customizeBtn" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Search Bar (Initially Hidden) -->
+        <div id="searchBar" class="mt-3 hidden">
+            <input type="text" id="searchInput" placeholder="Search games and emulators..." 
+                   class="w-full px-4 py-2 text-base rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white border-0 focus:ring-2 focus:ring-white">
+        </div>
+    </header>
+
+    <!-- Quick Actions -->
+    <div class="p-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex space-x-3 overflow-x-auto pb-2">
+            <button id="addGameBtn" class="flex-shrink-0 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                <i class="fas fa-plus mr-2"></i>Add Game
+            </button>
+            <button id="addCategoryBtn" class="flex-shrink-0 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                <i class="fas fa-folder-plus mr-2"></i>Category
+            </button>
+            <button id="sortBtn" class="flex-shrink-0 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                <i class="fas fa-sort mr-2"></i>Sort
+            </button>
+        </div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="p-4 bg-white dark:bg-gray-900">
+        <div class="flex space-x-2 overflow-x-auto pb-2">
+            <button class="category-filter active flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-primary text-white" data-category="all">
+                All
+            </button>
+            <button class="category-filter flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600" data-category="Console">
+                Console
+            </button>
+            <button class="category-filter flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600" data-category="Mobile">
+                Mobile
+            </button>
+            <button class="category-filter flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600" data-category="Emulator">
+                Emulator
+            </button>
+            <button class="category-filter flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600" data-category="favorites">
+                <i class="fas fa-heart mr-1 text-red-500"></i>Favorites
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="p-4" id="mainContent">
+        <!-- Stats Module -->
+        <div class="module bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 shadow-sm border border-gray-200 dark:border-gray-700" data-module="stats">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-semibold text-gray-900 dark:text-white">Library Stats</h3>
+                <button class="module-drag text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <i class="fas fa-grip-vertical"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div>
+                    <div class="text-2xl font-bold text-primary" id="totalGames">0</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Total Games</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-green-500" id="totalCategories">3</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Categories</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-red-500" id="totalFavorites">0</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Favorites</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Games Grid -->
+        <div class="module" data-module="games">
+            <div id="gamesContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Games will be dynamically added here -->
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12">
+                <i class="fas fa-gamepad text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No Games Yet</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-4">Start building your game library by adding your first game!</p>
+                <button class="bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-lg font-medium transition-colors" onclick="showAddGameModal()">
+                    <i class="fas fa-plus mr-2"></i>Add Your First Game
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Game Modal -->
+    <div id="addGameModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Add Game</h3>
+                    <button onclick="hideAddGameModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="addGameForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Game Name</label>
+                        <input type="text" id="gameName" required class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                        <select id="gameCategory" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                            <option value="Console">Console</option>
+                            <option value="Mobile">Mobile</option>
+                            <option value="Emulator">Emulator</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Platform</label>
+                        <input type="text" id="gamePlatform" placeholder="e.g., Nintendo Switch, Android, SNES" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Genre</label>
+                        <input type="text" id="gameGenre" placeholder="e.g., Action, RPG, Puzzle" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rating</label>
+                        <div class="flex space-x-1" id="ratingStars">
+                            <button type="button" class="star text-2xl text-gray-300 hover:text-yellow-400" data-rating="1">★</button>
+                            <button type="button" class="star text-2xl text-gray-300 hover:text-yellow-400" data-rating="2">★</button>
+                            <button type="button" class="star text-2xl text-gray-300 hover:text-yellow-400" data-rating="3">★</button>
+                            <button type="button" class="star text-2xl text-gray-300 hover:text-yellow-400" data-rating="4">★</button>
+                            <button type="button" class="star text-2xl text-gray-300 hover:text-yellow-400" data-rating="5">★</button>
+                        </div>
+                        <input type="hidden" id="gameRating" value="0">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Notes</label>
+                        <textarea id="gameNotes" rows="3" placeholder="Optional notes about the game..." class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button type="button" onclick="hideAddGameModal()" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg font-medium transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
+                            Add Game
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="addCategoryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg w-full max-w-sm">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Add Category</h3>
+                    <button onclick="hideAddCategoryModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="addCategoryForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category Name</label>
+                        <input type="text" id="categoryName" required class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button type="button" onclick="hideAddCategoryModal()" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg font-medium transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
+                            Add Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customization Modal -->
+    <div id="customizeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                        <i class="fas fa-palette mr-2"></i>Customize Interface
+                    </h3>
+                    <button onclick="hideCustomizeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Color Themes -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Color Theme</h4>
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="color-picker active" style="background: #5D5CDE" data-color="#5D5CDE" title="Default Purple"></div>
+                        <div class="color-picker" style="background: #EF4444" data-color="#EF4444" title="Red"></div>
+                        <div class="color-picker" style="background: #10B981" data-color="#10B981" title="Green"></div>
+                        <div class="color-picker" style="background: #3B82F6" data-color="#3B82F6" title="Blue"></div>
+                        <div class="color-picker" style="background: #8B5CF6" data-color="#8B5CF6" title="Violet"></div>
+                        <div class="color-picker" style="background: #F59E0B" data-color="#F59E0B" title="Amber"></div>
+                        <div class="color-picker" style="background: #EC4899" data-color="#EC4899" title="Pink"></div>
+                        <div class="color-picker" style="background: #06B6D4" data-color="#06B6D4" title="Cyan"></div>
+                    </div>
+                    
+                    <!-- Custom Color Input -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Custom Color</label>
+                        <div class="flex items-center space-x-3">
+                            <input type="color" id="customColorPicker" class="w-12 h-10 rounded border border-gray-300 dark:border-gray-600 cursor-pointer">
+                            <button type="button" onclick="applyCustomColor()" class="px-4 py-2 text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
+                                Apply Custom
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Background Options -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Background</h4>
+                    
+                    <!-- Solid Colors -->
+                    <div class="mb-4">
+                        <h5 class="text-md font-medium text-gray-700 dark:text-gray-300 mb-3">Solid Colors</h5>
+                        <div class="grid grid-cols-4 gap-3">
+                            <div class="background-option active" style="background: #FFFFFF" data-bg="solid" data-value="#FFFFFF" title="White"></div>
+                            <div class="background-option" style="background: #F3F4F6" data-bg="solid" data-value="#F3F4F6" title="Light Gray"></div>
+                            <div class="background-option" style="background: #E5E7EB" data-bg="solid" data-value="#E5E7EB" title="Gray"></div>
+                            <div class="background-option" style="background: #181818" data-bg="solid" data-value="#181818" title="Dark"></div>
+                        </div>
+                    </div>
+
+                    <!-- Gradients -->
+                    <div class="mb-4">
+                        <h5 class="text-md font-medium text-gray-700 dark:text-gray-300 mb-3">Gradients</h5>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="background-option gradient-1" data-bg="gradient" data-value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)" title="Purple Blue"></div>
+                            <div class="background-option gradient-2" data-bg="gradient" data-value="linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" title="Pink Red"></div>
+                            <div class="background-option gradient-3" data-bg="gradient" data-value="linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)" title="Blue Cyan"></div>
+                            <div class="background-option gradient-4" data-bg="gradient" data-value="linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)" title="Green Cyan"></div>
+                            <div class="background-option gradient-5" data-bg="gradient" data-value="linear-gradient(135deg, #fa709a 0%, #fee140 100%)" title="Pink Yellow"></div>
+                            <div class="background-option gradient-6" data-bg="gradient" data-value="linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" title="Mint Pink"></div>
+                        </div>
+                    </div>
+
+                    <!-- Patterns -->
+                    <div class="mb-4">
+                        <h5 class="text-md font-medium text-gray-700 dark:text-gray-300 mb-3">Patterns</h5>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="background-option pattern-1" data-bg="pattern" data-value="pattern-1" title="Diamond Pattern"></div>
+                            <div class="background-option pattern-2" data-bg="pattern" data-value="pattern-2" title="Diagonal Lines"></div>
+                            <div class="background-option" style="background: #f8f9fa url('data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')" data-bg="pattern" data-value="dots" title="Dots Pattern"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reset Button -->
+                <div class="flex space-x-3 pt-4 border-t border-gray-200 dark:border-gray-600">
+                    <button type="button" onclick="resetCustomization()" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-undo mr-2"></i>Reset to Default
+                    </button>
+                    <button type="button" onclick="hideCustomizeModal()" class="flex-1 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
+                        <i class="fas fa-check mr-2"></i>Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Game library data
+        let games = [];
+        let categories = ['Console', 'Mobile', 'Emulator'];
+        let currentFilter = 'all';
+        let viewMode = 'grid'; // 'grid' or 'list'
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderGames();
+            updateStats();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchBtn').addEventListener('click', toggleSearch);
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+
+            // View mode toggle
+            document.getElementById('viewModeBtn').addEventListener('click', toggleViewMode);
+
+            // Quick actions
+            document.getElementById('addGameBtn').addEventListener('click', showAddGameModal);
+            document.getElementById('addCategoryBtn').addEventListener('click', showAddCategoryModal);
+            document.getElementById('customizeBtn').addEventListener('click', showCustomizeModal);
+
+            // Category filters
+            document.querySelectorAll('.category-filter').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setActiveFilter(this.dataset.category);
+                });
+            });
+
+            // Star rating
+            document.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    setRating(rating);
+                });
+            });
+
+            // Forms
+            document.getElementById('addGameForm').addEventListener('submit', handleAddGame);
+            document.getElementById('addCategoryForm').addEventListener('submit', handleAddCategory);
+        }
+
+        function toggleSearch() {
+            const searchBar = document.getElementById('searchBar');
+            const searchInput = document.getElementById('searchInput');
+            
+            if (searchBar.classList.contains('hidden')) {
+                searchBar.classList.remove('hidden');
+                searchInput.focus();
+            } else {
+                searchBar.classList.add('hidden');
+                searchInput.value = '';
+                renderGames();
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filteredGames = games.filter(game => 
+                game.name.toLowerCase().includes(query) ||
+                game.platform.toLowerCase().includes(query) ||
+                game.genre.toLowerCase().includes(query)
+            );
+            renderGames(filteredGames);
+        }
+
+        function toggleViewMode() {
+            viewMode = viewMode === 'grid' ? 'list' : 'grid';
+            const btn = document.getElementById('viewModeBtn');
+            btn.innerHTML = viewMode === 'grid' ? '<i class="fas fa-list"></i>' : '<i class="fas fa-th-large"></i>';
+            renderGames();
+        }
+
+        function setActiveFilter(category) {
+            document.querySelectorAll('.category-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+            
+            const activeBtn = document.querySelector(`[data-category="${category}"]`);
+            activeBtn.classList.add('active', 'bg-primary', 'text-white');
+            activeBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            
+            currentFilter = category;
+            renderGames();
+        }
+
+        function renderGames(customGames = null) {
+            const container = document.getElementById('gamesContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            let gamesToRender = customGames || games;
+            
+            if (currentFilter === 'favorites') {
+                gamesToRender = gamesToRender.filter(game => game.isFavorite);
+            } else if (currentFilter !== 'all') {
+                gamesToRender = gamesToRender.filter(game => game.category === currentFilter);
+            }
+
+            container.innerHTML = '';
+
+            if (gamesToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+                container.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            if (viewMode === 'grid') {
+                container.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4';
+            } else {
+                container.className = 'space-y-3';
+            }
+
+            gamesToRender.forEach(game => {
+                const gameElement = createGameElement(game);
+                container.appendChild(gameElement);
+            });
+        }
+
+        function createGameElement(game) {
+            const div = document.createElement('div');
+            
+            if (viewMode === 'grid') {
+                div.className = 'game-card bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs px-2 py-1 bg-primary bg-opacity-10 text-primary rounded-full">${game.category}</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="toggleFavorite('${game.id}')" class="text-lg ${game.isFavorite ? 'text-red-500' : 'text-gray-300'} hover:text-red-500 transition-colors">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button onclick="deleteGame('${game.id}')" class="text-gray-400 hover:text-red-500">
+                                <i class="fas fa-trash-alt text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1 text-sm leading-tight ${game.isFavorite ? 'flex items-center' : ''}">${game.name} ${game.isFavorite ? '<i class="fas fa-heart text-red-500 text-xs ml-1"></i>' : ''}</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">${game.platform}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">${game.genre}</span>
+                        <div class="flex text-yellow-400 text-xs">
+                            ${'★'.repeat(game.rating)}${'☆'.repeat(5-game.rating)}
+                        </div>
+                    </div>
+                `;
+            } else {
+                div.className = 'game-card bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-1">
+                                <h3 class="font-semibold text-gray-900 dark:text-white flex items-center">${game.name} ${game.isFavorite ? '<i class="fas fa-heart text-red-500 text-sm ml-2"></i>' : ''}</h3>
+                                <span class="text-xs px-2 py-1 bg-primary bg-opacity-10 text-primary rounded-full">${game.category}</span>
+                            </div>
+                            <div class="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                                <span>${game.platform}</span>
+                                <span>${game.genre}</span>
+                                <div class="flex text-yellow-400 text-xs">
+                                    ${'★'.repeat(game.rating)}${'☆'.repeat(5-game.rating)}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="toggleFavorite('${game.id}')" class="text-lg ${game.isFavorite ? 'text-red-500' : 'text-gray-300'} hover:text-red-500 transition-colors">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button onclick="deleteGame('${game.id}')" class="text-gray-400 hover:text-red-500">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return div;
+        }
+
+        function showAddGameModal() {
+            document.getElementById('addGameModal').classList.remove('hidden');
+            document.getElementById('addGameModal').classList.add('flex');
+            document.getElementById('gameName').focus();
+        }
+
+        function hideAddGameModal() {
+            document.getElementById('addGameModal').classList.add('hidden');
+            document.getElementById('addGameModal').classList.remove('flex');
+            document.getElementById('addGameForm').reset();
+            setRating(0);
+        }
+
+        function showAddCategoryModal() {
+            document.getElementById('addCategoryModal').classList.remove('hidden');
+            document.getElementById('addCategoryModal').classList.add('flex');
+            document.getElementById('categoryName').focus();
+        }
+
+        function hideAddCategoryModal() {
+            document.getElementById('addCategoryModal').classList.add('hidden');
+            document.getElementById('addCategoryModal').classList.remove('flex');
+            document.getElementById('addCategoryForm').reset();
+        }
+
+        function setRating(rating) {
+            document.getElementById('gameRating').value = rating;
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('text-gray-300');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        function handleAddGame(e) {
+            e.preventDefault();
+            
+            const game = {
+                id: Date.now().toString(),
+                name: document.getElementById('gameName').value,
+                category: document.getElementById('gameCategory').value,
+                platform: document.getElementById('gamePlatform').value || 'Unknown',
+                genre: document.getElementById('gameGenre').value || 'Uncategorized',
+                rating: parseInt(document.getElementById('gameRating').value),
+                isFavorite: false,
+                notes: document.getElementById('gameNotes').value,
+                dateAdded: new Date().toISOString()
+            };
+
+            games.push(game);
+            saveData();
+            renderGames();
+            updateStats();
+            hideAddGameModal();
+        }
+
+        function handleAddCategory(e) {
+            e.preventDefault();
+            
+            const categoryName = document.getElementById('categoryName').value;
+            
+            if (!categories.includes(categoryName)) {
+                categories.push(categoryName);
+                
+                // Add to category filter
+                const filterContainer = document.querySelector('.category-filter').parentElement;
+                const newFilter = document.createElement('button');
+                newFilter.className = 'category-filter flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600';
+                newFilter.dataset.category = categoryName;
+                newFilter.textContent = categoryName;
+                newFilter.addEventListener('click', function() {
+                    setActiveFilter(this.dataset.category);
+                });
+                filterContainer.appendChild(newFilter);
+                
+                // Add to select dropdown
+                const select = document.getElementById('gameCategory');
+                const option = document.createElement('option');
+                option.value = categoryName;
+                option.textContent = categoryName;
+                select.appendChild(option);
+                
+                saveData();
+                updateStats();
+            }
+            
+            hideAddCategoryModal();
+        }
+
+        function deleteGame(gameId) {
+            games = games.filter(game => game.id !== gameId);
+            saveData();
+            renderGames();
+            updateStats();
+        }
+
+        function toggleFavorite(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (game) {
+                game.isFavorite = !game.isFavorite;
+                saveData();
+                renderGames();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalGames').textContent = games.length;
+            document.getElementById('totalCategories').textContent = categories.length;
+            document.getElementById('totalFavorites').textContent = games.filter(game => game.isFavorite).length;
+        }
+
+        function saveData() {
+            // In a real app, this would save to a backend or local storage alternative
+            // Since localStorage is not available in iframe, we'll just keep data in memory
+        }
+
+        function loadData() {
+            // In a real app, this would load from backend or storage
+            // For demo, we'll start with some sample data
+            games = [
+                {
+                    id: '1',
+                    name: 'The Legend of Zelda: Breath of the Wild',
+                    category: 'Console',
+                    platform: 'Nintendo Switch',
+                    genre: 'Action-Adventure',
+                    rating: 5,
+                    isFavorite: true,
+                    notes: 'Amazing open world!',
+                    dateAdded: new Date().toISOString()
+                },
+                {
+                    id: '2',
+                    name: 'Super Metroid',
+                    category: 'Emulator',
+                    platform: 'SNES',
+                    genre: 'Metroidvania',
+                    rating: 5,
+                    isFavorite: false,
+                    notes: 'Classic masterpiece',
+                    dateAdded: new Date().toISOString()
+                },
+                {
+                    id: '3',
+                    name: 'Monument Valley',
+                    category: 'Mobile',
+                    platform: 'Android',
+                    genre: 'Puzzle',
+                    rating: 4,
+                    isFavorite: true,
+                    notes: 'Beautiful puzzle game',
+                    dateAdded: new Date().toISOString()
+                }
+            ];
+        }
+
+        // Customization Functions
+        function showCustomizeModal() {
+            document.getElementById('customizeModal').classList.remove('hidden');
+            document.getElementById('customizeModal').classList.add('flex');
+            setupCustomizationListeners();
+        }
+
+        function hideCustomizeModal() {
+            document.getElementById('customizeModal').classList.add('hidden');
+            document.getElementById('customizeModal').classList.remove('flex');
+        }
+
+        function setupCustomizationListeners() {
+            // Color picker listeners
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                picker.addEventListener('click', function() {
+                    const color = this.dataset.color;
+                    applyColorTheme(color);
+                    setActiveColorPicker(this);
+                });
+            });
+
+            // Background option listeners
+            document.querySelectorAll('.background-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const bgType = this.dataset.bg;
+                    const bgValue = this.dataset.value;
+                    applyBackground(bgType, bgValue);
+                    setActiveBackgroundOption(this);
+                });
+            });
+        }
+
+        function setActiveColorPicker(activeElement) {
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                picker.classList.remove('active');
+            });
+            activeElement.classList.add('active');
+        }
+
+        function setActiveBackgroundOption(activeElement) {
+            document.querySelectorAll('.background-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            activeElement.classList.add('active');
+        }
+
+        function applyColorTheme(color) {
+            const root = document.documentElement;
+            const darkColor = adjustBrightness(color, -20);
+            
+            root.style.setProperty('--primary-color', color);
+            root.style.setProperty('--primary-dark-color', darkColor);
+        }
+
+        function applyCustomColor() {
+            const color = document.getElementById('customColorPicker').value;
+            applyColorTheme(color);
+            
+            // Remove active state from preset colors
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                picker.classList.remove('active');
+            });
+        }
+
+        function applyBackground(type, value) {
+            const body = document.body;
+            
+            switch(type) {
+                case 'solid':
+                    body.style.background = value;
+                    break;
+                case 'gradient':
+                    body.style.background = value;
+                    break;
+                case 'pattern':
+                    if (value === 'pattern-1') {
+                        body.style.background = '#f8f9fa';
+                        body.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpolygon points='10 0 20 10 10 20 0 10'/%3E%3C/g%3E%3C/svg%3E\")";
+                    } else if (value === 'pattern-2') {
+                        body.style.background = '#f8f9fa';
+                        body.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='m0 40l40-40h-40v40zm40 0v-40h-40l40 40z'/%3E%3C/g%3E%3C/svg%3E\")";
+                    } else if (value === 'dots') {
+                        body.style.background = '#f8f9fa';
+                        body.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")";
+                    }
+                    break;
+            }
+        }
+
+        function resetCustomization() {
+            // Reset colors
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', '#5D5CDE');
+            root.style.setProperty('--primary-dark-color', '#4B4BC7');
+            
+            // Reset background
+            const body = document.body;
+            body.style.background = '';
+            body.style.backgroundImage = '';
+            body.className = 'bg-white dark:bg-gray-900 min-h-screen';
+            
+            // Reset active states
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                picker.classList.remove('active');
+            });
+            document.querySelector('.color-picker[data-color="#5D5CDE"]').classList.add('active');
+            
+            document.querySelectorAll('.background-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector('.background-option[data-value="#FFFFFF"]').classList.add('active');
+        }
+
+        function adjustBrightness(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const B = (num >> 8 & 0x00FF) + amt;
+            const G = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + (B < 255 ? B < 1 ? 0 : B : 255) * 0x100 + (G < 255 ? G < 1 ? 0 : G : 255)).toString(16).slice(1);
+        }
+
+        // PWA Functions
+        let deferredPrompt;
+        
+        // Create manifest dynamically
+        const manifest = {
+            name: "Game Library Organizer",
+            short_name: "Game Library",
+            description: "Organize and categorize your mobile games and emulators with a customizable interface",
+            start_url: "/",
+            display: "standalone",
+            orientation: "portrait",
+            theme_color: "#5D5CDE",
+            background_color: "#FFFFFF",
+            icons: [
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%235D5CDE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%234B4BC7;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' fill='url(%23grad)' rx='32'/%3E%3Cpath fill='white' d='M96 44c-28 0-52 24-52 52s24 52 52 52 52-24 52-52-24-52-52-52zm-24 76c-4 0-8-4-8-8V88c0-4 4-8 8-8s8 4 8 8v24c0 4-4 8-8 8zm12-48c-4 0-8-4-8-8s4-8 8-8 8 4 8 8-4 8-8 8zm24 48c-4 0-8-4-8-8V88c0-4 4-8 8-8s8 4 8 8v24c0 4-4 8-8 8zm12-24c-4 0-8-4-8-8s4-8 8-8 8 4 8 8-4 8-8 8z'/%3E%3C/svg%3E",
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                },
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%235D5CDE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%234B4BC7;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23grad)' rx='90'/%3E%3Cpath fill='white' d='M256 120c-75 0-136 61-136 136s61 136 136 136 136-61 136-136-61-136-136-136zm-64 204c-8 0-16-8-16-16v-96c0-8 8-16 16-16s16 8 16 16v96c0 8-8 16-16 16zm32-128c-8 0-16-8-16-16s8-16 16-16 16 8 16 16-8 16-16 16zm64 128c-8 0-16-8-16-16v-96c0-8 8-16 16-16s16 8 16 16v96c0 8-8 16-16 16zm32-64c-8 0-16-8-16-16s8-16 16-16 16 8 16 16-8 16-16 16z'/%3E%3C/svg%3E",
+                    sizes: "512x512",
+                    type: "image/svg+xml"
+                }
+            ]
+        };
+
+        // Create and register manifest
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-placeholder').href = manifestURL;
+
+        // Service Worker
+        const serviceWorkerCode = `
+            const CACHE_NAME = 'game-library-v1';
+            const urlsToCache = [
+                '/',
+                'https://cdn.tailwindcss.com',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+            ];
+
+            self.addEventListener('install', function(event) {
+                event.waitUntil(
+                    caches.open(CACHE_NAME)
+                        .then(function(cache) {
+                            return cache.addAll(urlsToCache);
+                        })
+                );
+            });
+
+            self.addEventListener('fetch', function(event) {
+                event.respondWith(
+                    caches.match(event.request)
+                        .then(function(response) {
+                            if (response) {
+                                return response;
+                            }
+                            return fetch(event.request);
+                        }
+                    )
+                );
+            });
+        `;
+
+        // Register service worker (with sandbox detection)
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    // Test if we can access serviceWorker (fails in sandboxed iframes)
+                    if (navigator.serviceWorker) {
+                        const swBlob = new Blob([serviceWorkerCode], { type: 'application/javascript' });
+                        const swURL = URL.createObjectURL(swBlob);
+                        
+                        navigator.serviceWorker.register(swURL)
+                            .then(function(registration) {
+                                console.log('ServiceWorker registration successful');
+                            })
+                            .catch(function(err) {
+                                console.log('ServiceWorker registration failed: ', err);
+                            });
+                    }
+                } catch (error) {
+                    console.log('Service Workers not available in this context:', error.message);
+                }
+            }
+        }
+
+        // Initialize service worker on load
+        window.addEventListener('load', registerServiceWorker);
+
+        // Install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+
+        function showInstallPrompt() {
+            // Create install banner
+            const installBanner = document.createElement('div');
+            installBanner.id = 'installBanner';
+            installBanner.className = 'fixed top-0 left-0 right-0 bg-primary text-white p-4 z-50 transform -translate-y-full transition-transform duration-300';
+            installBanner.innerHTML = `
+                <div class="flex items-center justify-between max-w-md mx-auto">
+                    <div class="flex items-center">
+                        <i class="fas fa-download mr-3 text-xl"></i>
+                        <div>
+                            <div class="font-semibold">Install Game Library</div>
+                            <div class="text-sm opacity-90">Add to your home screen for quick access</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="installApp()" class="bg-white text-primary px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-100 transition-colors">
+                            Install
+                        </button>
+                        <button onclick="dismissInstallPrompt()" class="text-white hover:text-gray-200 transition-colors">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(installBanner);
+            
+            // Show banner with animation
+            setTimeout(() => {
+                installBanner.style.transform = 'translateY(0)';
+            }, 100);
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+            dismissInstallPrompt();
+        }
+
+        function dismissInstallPrompt() {
+            const banner = document.getElementById('installBanner');
+            if (banner) {
+                banner.style.transform = 'translateY(-100%)';
+                setTimeout(() => {
+                    banner.remove();
+                }, 300);
+            }
+        }
+
+        // iOS Safari install instructions
+        function showIOSInstallInstructions() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone;
+            
+            if (isIOS && !isStandalone) {
+                const iosPrompt = document.createElement('div');
+                iosPrompt.className = 'fixed bottom-0 left-0 right-0 bg-blue-500 text-white p-4 z-50';
+                iosPrompt.innerHTML = `
+                    <div class="max-w-md mx-auto text-center">
+                        <div class="font-semibold mb-2">Install Game Library</div>
+                        <div class="text-sm mb-3">
+                            Tap <i class="fas fa-share"></i> then "Add to Home Screen"
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" class="text-blue-200 hover:text-white">
+                            <i class="fas fa-times"></i> Dismiss
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(iosPrompt);
+            }
+        }
+
+        // Check for iOS on load
+        window.addEventListener('load', showIOSInstallInstructions);
+    </script>
+</body>
+</html>
